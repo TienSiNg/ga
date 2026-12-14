@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin.Club GA Tracker - Lịch Tuần & Đếm Ngược (+7h)</title>
+    <style>
+        :root {
+            --bg-dark: #0f111a;
+            --bg-card: #181b28;
+            --bg-input: #222638;
+            --primary: #ff9900;
+            --primary-hover: #e68a00;
+            --accent: #00d2ff;
+            --danger: #ff4757;
+            --success: #2ed573;
+            --text-main: #f1f2f6;
+            --text-muted: #a4b0be;
+            --border: #2f3542;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 24px 32px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1560px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        header h1 {
+            font-size: 1.65rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tz-badge {
+            font-size: 0.85rem;
+            background: rgba(0, 210, 255, 0.15);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 210, 255, 0.3);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: var(--bg-card);
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .add-panel {
+            background: var(--bg-card);
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            transition: border-color 0.2s;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        input {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+            min-width: 0;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            font-size: 1rem;
+            white-space: nowrap;
+            min-height: 45px;
+            padding: 0 22px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Form nhập nhanh theo đếm ngược */
+        .quick-form {
+            display: grid;
+            grid-template-columns: minmax(260px, 2.2fr) minmax(250px, 1.3fr) minmax(130px, 0.7fr) auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        .duration-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .duration-inputs input {
+            text-align: center;
+            padding: 12px 8px;
+        }
+
+        .quick-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        #time-preview {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        #message {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .right-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+
+        .view-switch {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .view-btn {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 9px 16px;
+            border-radius: 0;
+            font-size: 0.95rem;
+        }
+
+        .view-btn.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-icon {
+            background: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 9px 14px;
+        }
+
+        .btn-icon:hover {
+            background: #2f3542;
+        }
+
+        .btn-print {
+            background: rgba(0, 210, 255, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(0, 210, 255, 0.4);
+            padding: 9px 14px;
+        }
+
+        .btn-print:hover {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-del:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+        }
+
+        /* Grid View */
+        .ga-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 18px;
+        }
+
+        .ga-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .ga-card.expired {
+            opacity: 0.55;
+        }
+
+        .end-date-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Weekly View Styles */
+        .week-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .week-title {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 1.15rem;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(195px, 1fr));
+            gap: 12px;
+            overflow-x: auto;
+            align-items: stretch;
+            padding-bottom: 8px;
+        }
+
+        .day-col {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-height: 540px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .day-col.today {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(255, 153, 0, 0.3);
+        }
+
+        .day-col-header {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .day-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .day-col.today .day-name {
+            color: var(--primary);
+        }
+
+        .day-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .day-total {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .day-items {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .week-item {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 11px;
+            font-size: 0.92rem;
+        }
+
+        .week-item.joined {
+            border-left-color: var(--success);
+        }
+
+        .week-item.expired {
+            opacity: 0.5;
+            border-left-color: var(--text-muted);
+        }
+
+        .week-item-time {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .week-item-title {
+            font-weight: 600;
+            margin: 5px 0;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            line-height: 1.35;
+        }
+
+        .ga-value {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .ga-card .ga-value {
+            font-size: 1.3rem;
+        }
+
+        .timer-text {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .week-item-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 9px;
+            flex-wrap: wrap;
+        }
+
+        .week-item-actions a {
+            flex: 1;
+            min-width: 52px;
+            background: var(--primary);
+            color: #000;
+            text-align: center;
+            text-decoration: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .week-item-actions button {
+            padding: 6px 9px;
+            font-size: 0.85rem;
+            min-width: 32px;
+        }
+
+        .unscheduled-box {
+            margin-top: 18px;
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+            font-size: 1rem;
+            grid-column: 1 / -1;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px dashed var(--border);
+        }
+
+        /* Chế độ In (Print / Xuất PDF khổ A4 ngang) */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                padding: 0 !important;
+            }
+
+            .container {
+                max-width: 100% !important;
+            }
+
+            /* Ẩn các khu vực nhập liệu và nút điều khiển khi in */
+            .add-panel,
+            .controls,
+            .week-nav button,
+            .week-item-actions,
+            .timer-text {
+                display: none !important;
+            }
+
+            header {
+                border-bottom: 2px solid #000;
+                padding-bottom: 8px;
+                margin-bottom: 10px;
+            }
+
+            header h1 {
+                color: #000 !important;
+                font-size: 1.25rem;
+            }
+
+            .tz-badge,
+            .stat-item {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1px solid #999 !important;
+                padding: 3px 8px;
+                font-size: 0.8rem;
+            }
+
+            .week-nav {
+                background: #fff !important;
+                border: none !important;
+                padding: 0 0 8px 0 !important;
+                margin-bottom: 8px !important;
+                justify-content: center;
+            }
+
+            .week-title {
+                color: #000 !important;
+                font-size: 1rem;
+            }
+
+            .week-grid {
+                grid-template-columns: repeat(7, 1fr) !important;
+                gap: 6px !important;
+                overflow: visible !important;
+            }
+
+            .day-col {
+                background: #fff !important;
+                border: 1px solid #666 !important;
+                border-radius: 6px !important;
+                min-height: 260px !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+
+            .day-col-header {
+                background: #f2f2f2 !important;
+                border-bottom: 1px solid #666 !important;
+                padding: 6px 4px !important;
+                border-radius: 6px 6px 0 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .day-name,
+            .day-date,
+            .day-total {
+                color: #000 !important;
+                font-size: 0.78rem !important;
+            }
+
+            .day-items {
+                padding: 5px !important;
+                gap: 5px !important;
+            }
+
+            .week-item,
+            .ga-card {
+                background: #fff !important;
+                border: 1px solid #999 !important;
+                border-left: 3px solid #000 !important;
+                padding: 5px 6px !important;
+                color: #000 !important;
+                break-inside: avoid;
+            }
+
+            .week-item.joined {
+                border-left-color: #16a34a !important;
+            }
+
+            .week-item-time {
+                color: #000 !important;
+                font-size: 0.75rem !important;
+            }
+
+            .ga-value {
+                color: #000 !important;
+                font-size: 0.82rem !important;
+            }
+
+            .week-item-title {
+                color: #111 !important;
+                font-size: 0.72rem !important;
+                line-height: 1.25;
+            }
+
+            .ga-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 8px !important;
+            }
+        }
+
+        @media (max-width: 960px) {
+            body { padding: 16px; }
+            .quick-form {
+                grid-template-columns: 1fr 1fr;
+            }
+            .quick-form .input-group:first-child,
+            .quick-form .btn-primary {
+                grid-column: 1 / -1;
+            }
+            .day-col {
+                min-height: 360px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            body { padding: 12px; }
+            .quick-form { grid-template-columns: 1fr; }
+            .quick-form .input-group:first-child { grid-column: auto; }
+            .ga-grid { grid-template-columns: 1fr; }
+            .header-right { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Skin.Club GA Tracker <span class="tz-badge">UTC+7</span></h1>
+        <div class="header-right">
+            <div class="stats-bar">
+                <div class="stat-item">Đang chạy: <strong id="stat-active" style="color:var(--accent)">0</strong></div>
+                <div class="stat-item">Chưa tham gia: <strong id="stat-pending" style="color:var(--primary)">0</strong></div>
+                <div class="stat-item">Giá trị lịch đang xem: <strong id="stat-value" class="ga-value">$0</strong></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="add-panel" id="add-panel">
+        <form id="quick-form" class="quick-form">
+            <div class="input-group">
+                <label for="ga-url">Link Giveaway</label>
+                <input type="url" id="ga-url" placeholder="Dán link GA..." required>
+            </div>
+            <div class="input-group">
+                <label for="ga-hours">Thời gian còn lại (Ngày / Giờ / Phút)</label>
+                <div class="duration-inputs">
+                    <input type="number" id="ga-days" min="0" placeholder="Ngày" aria-label="Số ngày">
+                    <input type="number" id="ga-hours" min="0" placeholder="Giờ" aria-label="Số giờ">
+                    <input type="number" id="ga-mins" min="0" placeholder="Phút" aria-label="Số phút">
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="ga-value">Giá trị GA ($)</label>
+                <input type="number" id="ga-value" min="0" step="0.01" placeholder="VD: 150" required>
+            </div>
+            <button class="btn-primary" id="submit-ga" type="submit">+ Thêm GA</button>
+        </form>
+        <div class="quick-foot">
+            <span id="time-preview">Nhập số ngày / giờ / phút còn lại để tự tính giờ quay (UTC+7)</span>
+            <button class="btn-icon" id="cancel-edit" type="button" hidden>Hủy sửa</button>
+            <span id="message" role="status"></span>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="tabs">
+            <div class="view-switch">
+                <button type="button" class="view-btn active" id="btn-view-week" data-view="week">📅 Lịch theo tuần</button>
+                <button type="button" class="view-btn" id="btn-view-grid" data-view="grid">⊞ Dạng thẻ</button>
+            </div>
+            <button type="button" class="tab-btn active" data-filter="all">Tất cả</button>
+            <button type="button" class="tab-btn" data-filter="active">Đang chạy</button>
+            <button type="button" class="tab-btn" data-filter="pending">Chưa tham gia</button>
+            <button type="button" class="tab-btn" data-filter="expired">Đã kết thúc</button>
+        </div>
+        <div class="right-actions">
+            <button type="button" class="btn-print" id="print-schedule">🖨️ In lịch</button>
+            <button type="button" class="btn-icon" id="clear-expired">Xóa GA đã hết hạn</button>
+        </div>
+    </div>
+
+    <div id="main-display"></div>
+</div>
+
+<script>
+'use strict';
+const STORAGE_KEY = 'skinclub_ga_links_clean', H7 = 7 * 3600000, DAY = 86400000;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const validUrl = v => { try { const u = new URL(v); return ['http:', 'https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } };
+const dateKey = t => new Date(t + H7).toISOString().slice(0, 10);
+const localTime = t => new Date(t + H7).toISOString().slice(11, 16);
+const dateLabel = k => k.split('-').reverse().join('/');
+const money = v => '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const hasValue = g => g.value !== null && g.value !== undefined && g.value !== '' && Number.isFinite(Number(g.value)) && Number(g.value) >= 0;
+const sumValue = items => items.reduce((s, g) => s + (hasValue(g) ? Number(g.value) : 0), 0);
+const timeOf = g => g.endTime != null && g.endTime !== '' && Number.isFinite(Number(g.endTime)) && Number(g.endTime) > 0 ? Number(g.endTime) : null;
+const expired = (g, now) => timeOf(g) !== null && timeOf(g) <= now;
+const makeId = () => globalThis.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2));
+
+let data = [], storageOK = true;
+try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (!Array.isArray(raw)) throw Error('invalid data');
+    let patched = false;
+    data = raw.filter(g => g && typeof g === 'object').map(g => {
+        if (g.id === undefined || g.id === null || g.id === '') {
+            patched = true;
+            return { ...g, id: makeId() };
+        }
+        return g;
+    });
+    if (patched) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+} catch {
+    storageOK = false;
+}
+
+let filter = 'all', view = 'week', offset = 0, editId = null, prevNow = Date.now();
+
+function save(next) {
+    if (!storageOK) {
+        $('message').textContent = 'Dữ liệu cũ bị lỗi, không ghi đè.';
+        return false;
+    }
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        data = next;
+        return true;
+    } catch {
+        $('message').textContent = 'Không lưu được dữ liệu.';
+        return false;
+    }
+}
+
+function parseDurationMs() {
+    const dRaw = $('ga-days').value.trim();
+    const hRaw = $('ga-hours').value.trim();
+    const mRaw = $('ga-mins').value.trim();
+    if (dRaw === '' && hRaw === '' && mRaw === '') return NaN;
+
+    const d = dRaw === '' ? 0 : Number(dRaw);
+    const h = hRaw === '' ? 0 : Number(hRaw);
+    const m = mRaw === '' ? 0 : Number(mRaw);
+
+    if (!Number.isFinite(d) || !Number.isFinite(h) || !Number.isFinite(m) || d < 0 || h < 0 || m < 0) return NaN;
+    const totalMs = (d * 86400 + h * 3600 + m * 60) * 1000;
+    return totalMs > 0 ? totalMs : NaN;
+}
+
+function preview() {
+    const ms = parseDurationMs();
+    if (Number.isFinite(ms)) {
+        const target = Date.now() + ms;
+        $('time-preview').textContent = `Dự kiến quay (UTC+7): ${localTime(target)} · ${dateLabel(dateKey(target))}`;
+    } else {
+        $('time-preview').textContent = 'Nhập số ngày / giờ / phút còn lại để tự tính giờ quay (UTC+7)';
+    }
+}
+
+function mondayOf(t) {
+    const d = new Date(dateKey(t) + 'T00:00:00Z');
+    return d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY;
+}
+
+function resetForm() {
+    editId = null;
+    $('quick-form').reset();
+    $('submit-ga').textContent = '+ Thêm GA';
+    $('cancel-edit').hidden = true;
+    $('add-panel').style.borderColor = 'var(--border)';
+    preview();
+}
+
+function submit(e) {
+    e.preventDefault();
+    const url = validUrl($('ga-url').value.trim());
+    const durationMs = parseDurationMs();
+    const value = Number($('ga-value').value);
+
+    if (!url || !Number.isFinite(durationMs) || $('ga-value').value === '' || !Number.isFinite(value) || value < 0) {
+        $('message').textContent = 'Kiểm tra lại link, thời gian đếm ngược (> 0) và giá trị GA.';
+        return;
+    }
+
+    const t = Date.now() + durationMs;
+    const old = editId !== null ? data.find(g => String(g.id) === String(editId)) : null;
+    const record = {
+        ...(old || {}),
+        id: old?.id ?? makeId(),
+        campaignId: old?.campaignId || 'default',
+        url,
+        title: old && old.url === url ? old.title : url.replace(/^https?:\/\//, ''),
+        endTime: t,
+        value,
+        joined: Boolean(old?.joined)
+    };
+
+    if (!save(old ? data.map(g => String(g.id) === String(old.id) ? record : g) : [record, ...data])) return;
+
+    offset = Math.round((mondayOf(t) - mondayOf(Date.now())) / (7 * DAY));
+    filter = 'all';
+    view = 'week';
+    resetForm();
+    $('message').textContent = old ? 'Đã cập nhật GA.' : 'Đã lưu GA và bắt đầu đếm ngược.';
+    render();
+}
+
+function edit(g) {
+    editId = String(g.id);
+    $('ga-url').value = g.url || '';
+    const remSec = timeOf(g) ? Math.max(0, Math.round((timeOf(g) - Date.now()) / 1000)) : 0;
+    if (remSec > 0) {
+        $('ga-days').value = Math.floor(remSec / 86400) || '';
+        $('ga-hours').value = Math.floor((remSec % 86400) / 3600) || '';
+        $('ga-mins').value = Math.ceil((remSec % 3600) / 60) || '';
+    } else {
+        $('ga-days').value = '';
+        $('ga-hours').value = '';
+        $('ga-mins').value = '';
+    }
+    $('ga-value').value = hasValue(g) ? g.value : '';
+    $('submit-ga').textContent = 'Lưu chỉnh sửa';
+    $('cancel-edit').hidden = false;
+    $('add-panel').style.borderColor = 'var(--primary)';
+    $('message').textContent = 'Đang chỉnh sửa GA — cập nhật thông tin rồi bấm "Lưu chỉnh sửa".';
+    preview();
+    $('add-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('ga-url').focus();
+}
+
+function countdown(t, now) {
+    if (!t) return 'Chưa đặt giờ';
+    const s = Math.max(0, Math.ceil((t - now) / 1000));
+    if (!s) return 'Đã kết thúc';
+    const pad = n => String(n).padStart(2, '0'), d = Math.floor(s / 86400);
+    return (d ? d + 'd ' : '') + pad(Math.floor(s % 86400 / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+}
+
+function actions(g) {
+    const id = esc(g.id), url = validUrl(g.url);
+    return `<div class="week-item-actions">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Mở ↗</a>` : ''}<button type="button" class="btn-icon" data-action="join" data-id="${id}" title="Đổi trạng thái tham gia">${g.joined ? '↩' : '✓'}</button><button type="button" class="btn-icon" data-action="edit" data-id="${id}" title="Chỉnh sửa">✎</button><button type="button" class="btn-icon btn-del" data-action="delete" data-id="${id}" title="Xóa">×</button></div>`;
+}
+
+function item(g, now, grid = false) {
+    const t = timeOf(g);
+    return `<article class="${grid ? 'ga-card' : 'week-item'} ${g.joined ? 'joined' : ''} ${expired(g, now) ? 'expired' : ''}"><div class="week-item-time"><span>⏰ ${t ? localTime(t) : '--:--'}</span><span>${g.joined ? '✓ Đã vào' : '• Chưa vào'}</span></div><div class="ga-value">${hasValue(g) ? money(g.value) : 'Chưa có giá trị'}</div><div class="week-item-title" title="${esc(g.url)}">${esc(g.title || g.url)}</div>${grid && t ? `<div class="end-date-sub">${dateLabel(dateKey(t))}</div>` : ''}<div class="timer-text" data-timer="${esc(g.id)}">${countdown(t, now)}</div>${actions(g)}</article>`;
+}
+
+function render() {
+    const now = Date.now(), today = dateKey(now);
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    $('stat-active').textContent = data.filter(g => !expired(g, now)).length;
+    $('stat-pending').textContent = data.filter(g => !expired(g, now) && !g.joined).length;
+
+    const list = data.filter(g =>
+        filter === 'all' ||
+        (filter === 'active' && !expired(g, now)) ||
+        (filter === 'pending' && !expired(g, now) && !g.joined) ||
+        (filter === 'expired' && expired(g, now))
+    ).sort((a, b) => (timeOf(a) ?? Infinity) - (timeOf(b) ?? Infinity));
+
+    if (view === 'grid') {
+        $('stat-value').textContent = money(sumValue(list));
+        $('main-display').innerHTML = `<div class="ga-grid">${list.length ? list.map(g => item(g, now, true)).join('') : '<div class="empty-state">Chưa có GA phù hợp.</div>'}</div>`;
+        return;
+    }
+
+    const start = mondayOf(now) + offset * 7 * DAY;
+    const keys = Array.from({ length: 7 }, (_, i) => new Date(start + i * DAY).toISOString().slice(0, 10));
+    const week = list.filter(g => timeOf(g) && keys.includes(dateKey(timeOf(g))));
+    $('stat-value').textContent = money(sumValue(week));
+
+    const days = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
+    const cols = keys.map((k, i) => {
+        const items = week.filter(g => dateKey(timeOf(g)) === k);
+        return `<div class="day-col ${k === today ? 'today' : ''}"><div class="day-col-header"><div class="day-name">${days[i]}${k === today ? ' (Hôm nay)' : ''}</div><div class="day-date">${dateLabel(k)}</div><div class="day-total">${items.length} GA${items.some(hasValue) ? ' · ' + money(sumValue(items)) : ''}</div></div><div class="day-items">${items.length ? items.map(g => item(g, now)).join('') : '<div style="text-align:center;color:var(--text-muted);font-size:.88rem;margin-top:24px">Trống</div>'}</div></div>`;
+    }).join('');
+
+    const unscheduled = list.filter(g => !timeOf(g));
+    $('main-display').innerHTML = `<div class="week-nav"><button type="button" class="btn-icon" data-week="-1">← Tuần trước</button><div class="week-title">Tuần: ${dateLabel(keys[0])} — ${dateLabel(keys[6])}</div><div style="display:flex;gap:8px"><button type="button" class="btn-icon" data-week="0">Tuần này</button><button type="button" class="btn-icon" data-week="1">Tuần sau →</button></div></div><div class="week-grid">${cols}</div>${unscheduled.length ? `<div class="unscheduled-box"><div class="week-title" style="margin-bottom:12px">Chưa đặt giờ (${unscheduled.length})</div><div class="ga-grid">${unscheduled.map(g => item(g, now, true)).join('')}</div></div>` : ''}`;
+}
+
+$('quick-form').addEventListener('submit', submit);
+['ga-days', 'ga-hours', 'ga-mins'].forEach(id => $(id).addEventListener('input', preview));
+$('cancel-edit').addEventListener('click', resetForm);
+$('print-schedule').addEventListener('click', () => window.print());
+$('clear-expired').addEventListener('click', () => {
+    if (confirm('Xóa tất cả GA đã kết thúc?')) {
+        if (save(data.filter(g => !expired(g, Date.now())))) render();
+    }
+});
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.filter) { filter = b.dataset.filter; render(); }
+    if (b.dataset.view) { view = b.dataset.view; render(); }
+    if (b.dataset.week !== undefined) { offset = Number(b.dataset.week) === 0 ? 0 : offset + Number(b.dataset.week); render(); }
+    if (b.dataset.action) {
+        const g = data.find(x => String(x.id) === String(b.dataset.id));
+        if (!g) return;
+        if (b.dataset.action === 'edit') edit(g);
+        if (b.dataset.action === 'join' && save(data.map(x => String(x.id) === String(g.id) ? { ...x, joined: !x.joined } : x))) render();
+        if (b.dataset.action === 'delete' && confirm('Xóa GA này?') && save(data.filter(x => String(x.id) !== String(g.id)))) {
+            if (editId === String(g.id)) resetForm();
+            render();
+        }
+    }
+});
+
+setInterval(() => {
+    const now = Date.now();
+    if (dateKey(now) !== dateKey(prevNow) || data.some(g => timeOf(g) > prevNow && timeOf(g) <= now)) {
+        render();
+    } else {
+        document.querySelectorAll('[data-timer]').forEach(el => {
+            const g = data.find(x => String(x.id) === String(el.dataset.timer));
+            if (g) el.textContent = countdown(timeOf(g), now);
+        });
+    }
+    prevNow = now;
+}, 1000);
+
+window.addEventListener('storage', e => {
+    if (e.key === STORAGE_KEY) {
+        try {
+            const next = JSON.parse(e.newValue || '[]');
+            if (Array.isArray(next)) { data = next; storageOK = true; render(); }
+        } catch {}
+    }
+});
+
+if (!storageOK) $('message').textContent = 'Không đọc được dữ liệu cũ; chưa ghi đè.';
+render();
+preview();
+</script>
+</body>
+</html>
